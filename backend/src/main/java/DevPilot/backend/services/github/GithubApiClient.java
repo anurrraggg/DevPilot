@@ -1,5 +1,6 @@
 package DevPilot.backend.services.github;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -34,6 +35,34 @@ public class GithubApiClient {
                 .build();
     }
 
+    public List<Map<String, Object>> listUserRepos(String accessToken) {
+        List<Map<String, Object>> all = new ArrayList<>();
+        int page = 1;
+
+        while (page <= 10) {
+            int currentPage = page;
+            List<Map<String, Object>> pageRepos = client(accessToken).get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/user/repos")
+                            .queryParam("affiliation", "owner,collaborator,organization_member")
+                            .queryParam("sort", "updated")
+                            .queryParam("per_page", 100)
+                            .queryParam("page", currentPage)
+                            .build())
+                    .retrieve()
+                    .body(LIST_MAP);
+            if (pageRepos == null || pageRepos.isEmpty()) {
+                break;
+            }
+            all.addAll(pageRepos);
+            if (pageRepos.size() < 100) {
+                break;
+            }
+            page++;
+        }
+        return all;
+    }
+
     public List<GithubRepository> listRepositories(String accessToken) {
         return client(accessToken).get()
                 .uri(uriBuilder -> uriBuilder
@@ -45,6 +74,37 @@ public class GithubApiClient {
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public Map<String, Object> getRepoTree(
+            String accessToken,
+            String owner,
+            String repo,
+            String branch) {
+        return client(accessToken).get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/repos/{owner}/{repo}/git/trees/{branch}")
+                        .queryParam("recursive", "1")
+                        .build(owner, repo, branch))
+                .retrieve()
+                .body(MAP);
+    }
+
+    public String getFileContent(
+            String accessToken,
+            String owner,
+            String repo,
+            String path) {
+        Map<String, Object> body = client(accessToken).get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/repos/{owner}/{repo}/contents/{path}")
+                        .build(owner, repo, path))
+                .retrieve()
+                .body(MAP);
+        if (body == null) {
+            return null;
+        }
+        return (String) body.get("content");
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

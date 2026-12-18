@@ -25,6 +25,10 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found with id " + id));
     }
 
+    public String decryptAccessToken(User user) {
+        return tokenEncryptor.decrypt(user.getAccessToken());
+    }
+
     @Transactional
     public User upsertFromGitHub(Map<String, Object> attributes, String accessToken, String scopes) {
         Long githubId = toLong(attributes.get("id"));

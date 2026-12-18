@@ -11,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -89,6 +90,9 @@ public class Repository {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "indexed_at")
+    private Instant indexedAt;
+
     @PrePersist
     void onCreate() {
         Instant now = Instant.now();
@@ -99,5 +103,10 @@ public class Repository {
         if (indexStatus == null) {
             indexStatus = IndexStatus.PENDING;
         }
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = Instant.now();
     }
 }
