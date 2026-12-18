@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import DevPilot.backend.dto.RepositoryResponse;
 import DevPilot.backend.dto.IndexStatusResponse;
+import DevPilot.backend.entity.IndexStatus;
 import DevPilot.backend.entity.Repository;
 import DevPilot.backend.exceptions.NotFoundException;
 import DevPilot.backend.repository.RepositoryRepository;
@@ -98,6 +99,14 @@ public class RepoService {
                 repo.getChunkCount(),
                 repo.getIndexedAt(),
                 repo.getErrorMessage());
+    }
+
+    @Transactional
+    public RepositoryResponse startIndex(UUID repoId, UUID userId) {
+        Repository repo = requireOwned(repoId, userId);
+        repo.setIndexStatus(IndexStatus.INDEXING);
+        repo.setErrorMessage(null);
+        return toResponse(repositoryRepository.save(repo));
     }
 
     public RepositoryResponse toResponse(Repository repo) {

@@ -2,7 +2,9 @@
 
 import { AppShell } from "@/components/ui/layouts/app-shell";
 import { RequireAuth } from "@/components/providers/require-auth";
+import { OverviewDashboard } from "@/components/dashboard/overview-dashboard";
 import { useCurrentUser } from "@/hooks/use-auth";
+import { useRepos } from "@/hooks/use-repo";
 
 export default function DashboardOverviewPage() {
   return (
@@ -14,6 +16,7 @@ export default function DashboardOverviewPage() {
 
 function OverviewContent() {
   const { data: user } = useCurrentUser();
+  const { data: repos = [] } = useRepos();
 
   if (!user) return null;
 
@@ -28,6 +31,9 @@ function OverviewContent() {
             Choose a repository or connect a new GitHub workspace.
           </p>
         </section>
+        <div className="mt-8">
+          <OverviewDashboard repos={repos} />
+        </div>
       </div>
     </AppShell>
   );

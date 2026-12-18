@@ -6,7 +6,7 @@ import java.util.UUID;
 import DevPilot.backend.entity.IndexStatus;
 
 public record IndexStatusResponse(
-        UUID id,
+        UUID repositoryId,
         IndexStatus indexStatus,
         int fileTotal,
         int filesProcessed,
